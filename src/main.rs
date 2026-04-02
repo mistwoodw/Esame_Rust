@@ -1,15 +1,9 @@
-use esame_rust::esercizio_1::transpose;
+use esame_rust::esercizio_2::Razionali;
 
 fn main() {
-    let vprova = vec!["melemarce".to_string(), 
-        "arance".to_string(),
-        "pere".to_string(),
-        "albicocche".to_string(),
-        "kiwi".to_string(),
-        "limoni".to_string()];
-    let vprova1 = vec!["mela".to_string()];
-    let vt = transpose(&vprova1);
-    for s in vt {
-        println!("{}", s);
-    }
+    let nprova = Razionali::riduci(6, 9, true);
+    let _nprova1 = Razionali::inverso(&nprova);
+    //let nresult = nprova.somma(&nprova1);
+    let nresult = Razionali::new(-3, -9);
+    Razionali::stampa_razionale(&nresult);
 }
