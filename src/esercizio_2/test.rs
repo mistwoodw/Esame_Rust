@@ -1,4 +1,4 @@
-use crate::esercizio_2::Razionali;
+use crate::esercizio_2::code::Razionali;
 
 #[test]
 fn test_riduci() {

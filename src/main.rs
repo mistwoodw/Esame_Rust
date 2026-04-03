@@ -1,9 +1,6 @@
-use esame_rust::esercizio_2::Razionali;
+use esame_rust::esercizio_3::types::*;
 
 fn main() {
-    let nprova = Razionali::riduci(6, 9, true);
-    let _nprova1 = Razionali::inverso(&nprova);
-    //let nresult = nprova.somma(&nprova1);
-    let nresult = Razionali::new(-3, -9);
-    Razionali::stampa_razionale(&nresult);
+    let campo = Campo::new(5, 4);
+    campo.stampa_campo();   
 }
