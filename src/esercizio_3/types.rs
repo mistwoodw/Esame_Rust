@@ -1,31 +1,41 @@
 use rand::prelude::*;
+use std::fmt;
 
+#[derive(Clone, Debug)]
 pub struct Campo {
     dimensione: usize,
     mappa: Vec<Vec<Cella>>,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 pub enum Cella {
     Vuota,
-    Cibo(u32),
-    Veleno(u32),
-    Personaggio,
+    Cibo(i32),
+    Veleno(i32),
 }
 
+#[derive(Clone, Debug)]
 pub struct Personaggio {
     nome: String,
     x: usize,
     y: usize,
     direzione: Direzione,
-    forza: u32,
+    pub forza: i32,
 }
 
+#[derive(Clone, Debug)]
 pub enum Direzione {
     Su,
     Giu,
     Destra,
     Sinistra,
+}
+
+#[derive(Clone, Debug)]
+pub struct Configurazione {
+    pub campo: Campo,
+    pub personaggio: Personaggio,
+    pub mosse: usize,
 }
 
 impl Campo {
@@ -34,13 +44,12 @@ impl Campo {
             "Errore critico: la griglia {}x{} è troppo piccola per {} oggetti!",
             dimensione,dimensione, num_oggetti);
         let mut nuovo_campo = Vec::new();
-        let mut lista_campo = vec![Cella::Vuota; dimensione*dimensione-2*num_oggetti-1];
+        let mut lista_campo = vec![Cella::Vuota; dimensione*dimensione-2*num_oggetti];
         let mut rng = rand::rng();
         for _ in 0..num_oggetti {
             lista_campo.push(Cella::Cibo(rng.random_range(0..10)));
             lista_campo.push(Cella::Veleno(rng.random_range(0..10)));
         }
-        lista_campo.push(Cella::Personaggio);
         lista_campo.shuffle(&mut rng);
         for _r in 0..dimensione {
             let mut riga_corrente = vec![];
@@ -56,45 +65,139 @@ impl Campo {
             mappa: nuovo_campo,
         }
     }
+}
 
-    pub fn new1(dimensione: usize) -> Campo {
-        let mut nuovo_campo = Vec::new();
-        let mut rng = rand::rng();
-        for _r in 0..dimensione {
-            let mut riga_corrente = vec![];
-            for _c in 0..dimensione {
-                let nuova_cella = match rng.random_range(0..3) {
-                    0 => Cella::Cibo(rng.random_range(0..10)),
-                    1 => Cella::Veleno(rng.random_range(0..10)),
-                    _ => Cella::Vuota,
-                };
-                riga_corrente.push(nuova_cella);
+impl fmt::Display for Configurazione {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        for _ in 0..self.campo.dimensione+2 {
+            write!(f,"  ⬜️ ")?;
+        }
+        writeln!(f)?;
+        for r in 0..self.campo.dimensione {
+            write!(f,"  ⬜️ ")?;
+            for c in 0..self.campo.dimensione {
+                if r == self.personaggio.x && c == self.personaggio.y {
+                    write!(f,"{}",self.personaggio)?;
+                } else {
+                    write!(f,"{}",&self.campo.mappa[r][c])?;
+                }
             }
-            nuovo_campo.push(riga_corrente);
+            writeln!(f,"  ⬜️")?;
         }
-        Campo {
-            dimensione,
-            mappa: nuovo_campo,
+        for _ in 0..self.campo.dimensione+2 {
+            write!(f,"  ⬜️ ")?;
         }
+        writeln!(f)
     }
+}
 
-    pub fn stampa_campo(&self) {
-        for r in 0..self.dimensione {
-            for c in 0..self.dimensione {
-                (&self.mappa[r][c]).stampa_cella();
-            }
-            println!("");
+impl fmt::Display for Cella {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match &self {
+            Cella::Vuota => write!(f,"  🟩 "),
+            Cella::Cibo(c) => write!(f," 🍎{:02}", *c),
+            Cella::Veleno(v) => write!(f," ☠️ {:02}", *v)
         }
     }
 }
 
-impl Cella {
-    pub fn stampa_cella(&self) {
-        match &self {
-            Cella::Vuota => print!("_ "),
-            Cella::Cibo(_) => print!("C "),
-            Cella::Veleno(_) => print!("V "),
-            Cella::Personaggio => print!("P "),
+impl Personaggio {
+    pub fn new(nome: String, forza: i32) -> Personaggio{
+        Personaggio {
+            nome,
+            x: 0,
+            y: 0,
+            direzione: Direzione::Destra,
+            forza
+        }
+    }
+
+    pub fn init(&mut self, campo: &Campo) {
+        let mut rng = rand::rng();
+        let mut find_pos = true;
+        while find_pos {
+            let x = rng.random_range(0..campo.dimensione);
+            let y = rng.random_range(0..campo.dimensione);
+            if let Cella::Vuota = &campo.mappa[x][y] {
+                self.x = x;
+                self.y = y;
+                find_pos = false;
+            }
+        }
+        }
+
+    pub fn cambia_direzione(&mut self) {
+        let mut rng = rand::rng();
+        self.direzione = match rng.random_range(0..4) {
+            0 => Direzione::Su,
+            1 => Direzione::Giu,
+            2 => Direzione::Destra,
+            _ => Direzione::Sinistra,
         };
     }
+
+    pub fn inverti_direzione(&mut self) {
+        self.direzione = match self.direzione {
+            Direzione::Su => Direzione::Giu,
+            Direzione::Giu => Direzione::Su,
+            Direzione::Destra => Direzione::Sinistra,
+            Direzione::Sinistra => Direzione::Destra,
+        };
+    }
+}
+
+impl fmt::Display for Personaggio {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self.direzione {
+            Direzione::Su => write!(f," 👆🤠"),
+            Direzione::Giu => write!(f," 🤠👇"),
+            Direzione::Destra => write!(f," 🤠👉"),
+            Direzione::Sinistra => write!(f," 👈🤠")
+        }
+    }
+}
+
+impl Configurazione {
+    pub fn muovi(&mut self) {
+        let destinazione = match self.personaggio.direzione {
+            Direzione::Su if self.personaggio.x > 0 => (self.personaggio.x-1, self.personaggio.y),
+            Direzione::Giu if self.personaggio.x < self.campo.dimensione - 1 => (self.personaggio.x+1, self.personaggio.y),
+            Direzione::Destra if self.personaggio.y < self.campo.dimensione - 1 => (self.personaggio.x, self.personaggio.y+1),
+            Direzione::Sinistra if self.personaggio.y > 0 => (self.personaggio.x, self.personaggio.y-1),
+            _ => {
+                println!{"Bump!"};
+                self.personaggio.inverti_direzione();
+                return;
+            }
+        };
+        match self.bump(destinazione.0, destinazione.1) {
+            Ok(cella_destinazione) => {
+                self.personaggio.x = destinazione.0;
+                self.personaggio.y = destinazione.1;
+                match cella_destinazione {
+                    Cella::Vuota => {},
+                    Cella::Cibo(c) => self.personaggio.forza += c,
+                    Cella::Veleno(v) => self.personaggio.forza -= v,
+                }
+                self.campo.mappa[destinazione.0][destinazione.1] = Cella::Vuota;
+            }
+            Err(_) => {
+                println!{"Bump!"};
+                self.personaggio.inverti_direzione();
+            }
+        }
+    }
+
+    pub fn bump(&self, r_dest: usize, c_dest:usize) -> Result<Cella, String> {
+        if let Some(riga) = self.campo.mappa.get(r_dest) {
+            if let Some(cella) = riga.get(c_dest) {
+                Ok(cella.clone())
+            } else {
+                Err(format!("Bump"))
+            }
+        } else {
+            Err(format!("Bump"))
+        }
+    }
+
 }
