@@ -1,7 +1,7 @@
 use esame_rust::esercizio_3::types::*;
 use esame_rust::esercizio_3::functions::*;
 
-fn main() {
+fn main3() {
     let mut pers = Personaggio::new("luke".to_string(), 10);
     let mut campo = Campo::new(5, 5);
     pers.init(&campo);
@@ -11,4 +11,8 @@ fn main() {
         mosse: 10,
     };
     gioca(&mut conf);
+}
+
+fn main() {
+    
 }

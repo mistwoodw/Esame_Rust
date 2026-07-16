@@ -1,4 +1,4 @@
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Clone, Copy)]
 pub struct Razionali {
     pub num: u32,
     pub denum: u32,
@@ -11,14 +11,14 @@ impl Razionali {
             panic!("0 al denominatore!");
         }
         if n == 0 {
-            Razionali {
+            Self {
                 num: 0,
                 denum: 1,
                 segno: true,
             }
         } else {
             let mcd = Self::calcola_MCD(n, d);
-            Razionali {
+            Self {
                 num: n / mcd,
                 denum: d / mcd,
                 segno: s,
@@ -33,23 +33,23 @@ impl Razionali {
             segno = !segno;
         }
         let d_res = d.unsigned_abs();
-        Razionali::riduci(n_res, d_res, segno)
+        Self::riduci(n_res, d_res, segno)
     }
 
     pub fn int_to_razionale(n: i32) -> Razionali {
         let segno = !(n < 0);
         let n_res = n.unsigned_abs();
-        Razionali::riduci(n_res, 1, segno)
+        Self::riduci(n_res, 1, segno)
     }
 
     pub fn inverso(&self) -> Self {
-        Razionali::riduci(self.denum, self.num, self.segno)
+        Self::riduci(self.denum, self.num, self.segno)
     }
 
     pub fn confronta(&self, secondo: &Razionali) -> i32 {
         let mut ris_confronto = 0;
         if self.segno == secondo.segno {
-            let mcd = Razionali::calcola_MCD(self.denum, secondo.denum);
+            let mcd = Self::calcola_MCD(self.denum, secondo.denum);
             let self_num_aggiustato = self.num * (secondo.denum / mcd);
             let secondo_num_aggiustato = secondo.num * (self.denum / mcd);
             if self_num_aggiustato < secondo_num_aggiustato {
@@ -71,9 +71,9 @@ impl Razionali {
 
     pub fn somma(&self, addendo: &Razionali) -> Razionali {
         //calcolo minimo comune denominatore
-        let mcm = Razionali::calcola_mcm(self.denum, addendo.denum);
+        let mcm = Self::calcola_mcm(self.denum, addendo.denum);
         //calcolo massimo comune divisore
-        let mcd = Razionali::calcola_MCD(self.denum, addendo.denum);
+        let mcd = Self::calcola_MCD(self.denum, addendo.denum);
         let self_num_aggiustato = self.num * (addendo.denum / mcd);
         let addendo_num_aggiustato = addendo.num * (self.denum / mcd);
         let num_res: u32;
@@ -86,11 +86,11 @@ impl Razionali {
             num_res = addendo_num_aggiustato - self_num_aggiustato;
             segno = addendo.segno;
         }
-        Razionali::riduci(num_res, mcm, segno)
+        Self::riduci(num_res, mcm, segno)
     }
 
     pub fn moltiplicazione(&self, fattore: &Razionali) -> Razionali {
-        Razionali::riduci(
+        Self::riduci(
             self.num * fattore.num,
             self.denum * fattore.denum,
             self.segno == fattore.segno,
@@ -107,7 +107,7 @@ impl Razionali {
     //massimo comune divisore
     #[allow(non_snake_case)]
     pub fn calcola_MCD(mut a: u32, mut b: u32) -> u32 {
-        let mut r: u32 = 3;
+        let mut r: u32 = 1;
         while r != 0 {
             r = a % b;
             a = b;
