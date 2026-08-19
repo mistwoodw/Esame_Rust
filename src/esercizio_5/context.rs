@@ -5,7 +5,7 @@ use super::states::InAttesaCarta;
 pub struct DistributoreAutomatico {
     pub prodotti: HashMap<String, i32>,
     pub prodotto_in_erogazione: Option<String>,
-    stato: Option<Box<dyn StatoDistributore>>,
+    pub stato: Option<Box<dyn StatoDistributore>>,
 }
 
 impl DistributoreAutomatico {
@@ -17,6 +17,9 @@ impl DistributoreAutomatico {
         }
     }
 
+    /* stato prende il valore della variabile self.stato contenuta all'interno della struct e
+    permette di accedere al metodo corrispondente dello stato attuale e modificare al termine
+    dell'esecuzione il valore del campo stato interno.  */
     pub fn inserisci_carta(&mut self) {
         if let Some(stato) = self.stato.take() {
             self.stato = Some(stato.inserisci_carta());

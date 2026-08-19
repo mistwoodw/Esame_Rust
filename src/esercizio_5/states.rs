@@ -112,32 +112,3 @@ impl StatoDistributore for ProdottoDisponibile{
     fn cancella(self: Box<Self>) -> Box<dyn StatoDistributore> {println!("Operazione non valida.");self}
 
 }
-
-/*
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_inserisci_carta() {
-        let mut distributore = DistributoreAutomatico::new();
-        distributore.stato = Some(Box::new(InAttesaCarta {}));
-        distributore.inserisci_carta();
-        assert!(distributore.stato.unwrap() == Box::new(CartaAccettata {}) || Box::new(InAttesaCarta {}));
-    }
-
-    #[test]
-    fn test_seleziona_prodotto() {
-        let mut distributore = DistributoreAutomatico::new();
-        distributore.stato = Box::new(CartaAccettata {});
-        distributore
-            .stato
-            .seleziona_prodotto(&mut distributore, "pippo".to_string());
-        assert!(distributore.stato == Box::new(CartaAccettata {}));
-        distributore
-            .stato
-            .seleziona_prodotto(&mut distributore, "Acqua".to_string());
-        assert!(distributore.stato == Box::new(SelezionatoProdotto {}));
-    }
-}
-*/
