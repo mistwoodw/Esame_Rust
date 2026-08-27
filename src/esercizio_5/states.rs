@@ -12,10 +12,10 @@ impl StatoDistributore for InAttesaCarta {
     fn inserisci_carta(self: Box<Self>) -> Box<dyn StatoDistributore> {
         let accettata: bool = rand::random();
         if accettata {
-            println!("Carta accettata.");
+            println!("Carta Accettata.");
             Box::new(CartaAccettata {})
         } else {
-            println!("Operazione non Valida.");
+            println!("Carta NON Accettata.");
             self
         }
     }
@@ -56,7 +56,7 @@ impl StatoDistributore for SelezionatoProdotto {
         if let Some(prodotto) = &distributore.prodotto_in_erogazione {
             if let Some(quantita) = distributore.prodotti.get(prodotto) {
                 if *quantita > 0 {
-                    println!("Prodotto {} disponibile.", prodotto);
+                    println!("Prodotto {} in Erogazione.", prodotto);
                     return Box::new(ProdottoDisponibile {})
                 } else {
                     println!("Prodotto {} esaurito.", prodotto);

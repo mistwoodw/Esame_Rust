@@ -6,6 +6,7 @@ pub struct Razionali {
 }
 
 impl Razionali {
+    //riduzione ai minimi termini di un razionale
     pub fn riduci(n: u32, d: u32, s: bool) -> Self {
         if d == 0 {
             panic!("0 al denominatore!");
@@ -89,7 +90,7 @@ impl Razionali {
         Self::riduci(num_res, mcm, segno)
     }
 
-    pub fn moltiplicazione(&self, fattore: &Razionali) -> Razionali {
+    pub fn prodotto(&self, fattore: &Razionali) -> Razionali {
         Self::riduci(
             self.num * fattore.num,
             self.denum * fattore.denum,

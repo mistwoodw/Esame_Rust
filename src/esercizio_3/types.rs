@@ -1,29 +1,29 @@
 use rand::prelude::*;
 use std::fmt;
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Campo {
-    dimensione: usize,
-    mappa: Vec<Vec<Cella>>,
+    pub dimensione: usize,
+    pub mappa: Vec<Vec<Cella>>,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum Cella {
     Vuota,
     Cibo(i32),
     Veleno(i32),
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Personaggio {
-    nome: String,
-    x: usize,
-    y: usize,
-    direzione: Direzione,
+    pub nome: String,
+    pub x: usize,
+    pub y: usize,
+    pub direzione: Direzione,
     pub forza: i32,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum Direzione {
     Su,
     Giu,

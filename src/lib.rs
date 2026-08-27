@@ -4,3 +4,4 @@ pub mod esercizio_3;
 pub mod esercizio_4;
 pub mod esercizio_5;
 pub mod esercizio_6;
+pub mod esercizio_7;

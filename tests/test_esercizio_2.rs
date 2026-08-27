@@ -1,4 +1,4 @@
-use crate::esercizio_2::code::Razionali;
+use esame_rust::esercizio_2::code::Razionali;
 
 #[test]
 fn test_riduci() {
@@ -123,11 +123,11 @@ fn test_somma() {
 }
 
 #[test]
-fn test_moltiplicazione() {
+fn test_prodotto() {
     let n1 = Razionali::new(-3, 4);
     let n2 = Razionali::new(-1, 2);
     let n3 = Razionali::new(3, 8);
     let n4 = Razionali::new(0, 1);
-    assert_eq!(n1.moltiplicazione(&n2), n3);
-    assert_eq!(n1.moltiplicazione(&n4), n4);
+    assert_eq!(n1.prodotto(&n2), n3);
+    assert_eq!(n1.prodotto(&n4), n4);
 }
