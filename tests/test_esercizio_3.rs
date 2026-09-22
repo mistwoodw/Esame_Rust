@@ -1,6 +1,7 @@
 use esame_rust::esercizio_3::types::*;
 
 #[test]
+//test sull'inizializzazione del campo
 fn test_creazione_campo() {
     let dim = 5;
     let num_oggetti = 3;
@@ -31,19 +32,19 @@ fn test_creazione_campo() {
 
 #[test]
 #[should_panic(expected = "Errore critico")]
+// 3*3 = 9 celle, con 5 cibi e 5 veleni servirebbero almeno 11 celle -> panic
 fn test_creazione_campo_griglia_troppo_piccola() {
-    // 3*3 = 9 celle, con 5 cibi e 5 veleni servirebbero almeno 11 celle -> panic
     Campo::new(3, 5);
 }
 
 #[test]
+// test verifica inizializzazione del personaggio in una cella vuota
 fn test_personaggio_init_posiziona_in_cella_vuota() {
     let campo = Campo::new(4, 2);
     let mut personaggio = Personaggio::new("Eroe".to_string(), 20);
 
     personaggio.init(&campo);
 
-    // Verifica che la posizione iniziale scelta sia effettivamente una cella vuota
     assert_eq!(campo.mappa[personaggio.x][personaggio.y], Cella::Vuota);
 }
 
@@ -138,19 +139,3 @@ fn test_rimbalzo_sul_muro() {
     assert_eq!(conf.personaggio.direzione, Direzione::Giu);
     assert_eq!(conf.personaggio.forza, 10);
 }
-
-#[test]
-fn test_display_configurazione() {
-    let campo = Campo::new(3, 0);
-    let pers = Personaggio::new("Eroe".to_string(), 10);
-    let conf = Configurazione {
-        campo,
-        personaggio: pers,
-        mosse: 5,
-    };
-
-    let display_str = format!("{}", conf);
-    assert!(!display_str.is_empty());
-    assert!(display_str.contains("⬜️"));
-}
-

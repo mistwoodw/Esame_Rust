@@ -11,6 +11,7 @@ pub fn transpose(v: &Vec<String>) -> Vec<String> {
 
     let mut vt: Vec<String> = Vec::new();
 
+    // l'utilizzo di chars permette di trattare stringhe codificate utf-8 senza preoccuparsi della dimensione del singolo carattere nell'indicizzazione
     for i in 0..min_l {
         let mut nth_letters = String::new();
         for word in v {
@@ -21,6 +22,7 @@ pub fn transpose(v: &Vec<String>) -> Vec<String> {
     vt
 }
 
+// trova la lunghezza della parola più corta
 fn min_len(v: &Vec<String>) -> usize {
     let mut min_l = v[0].chars().count();
     for word in v {

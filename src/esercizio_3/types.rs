@@ -71,6 +71,7 @@ impl Campo {
     }
 }
 
+// display del campo di gioco, nel loop avviene il controllo della presenza del personaggio in una cella o la rappresentaizione di una cella
 impl fmt::Display for Configurazione {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         for _ in 0..self.campo.dimensione + 2 {
@@ -116,6 +117,8 @@ impl Personaggio {
         }
     }
 
+    // il personaggio è inizializzato in un campo di gioco campionando a caso le celle del campo fino a trovarne una vuota
+    // la soluzione è adatta solo per campi di piccole dimensioni o con molte celle vuote
     pub fn init(&mut self, campo: &Campo) {
         let mut rng = rand::rng();
         let mut find_pos = true;
@@ -162,6 +165,10 @@ impl fmt::Display for Personaggio {
 }
 
 impl Configurazione {
+    // la funzione muovi() muove il personaggio se possibile e consuma eventuali oggetti nella cella di destinazione. La funzione trova_destinazione()
+    // trova la cella di destinazione se esistente (in particolare utile per la gestione degli errori agli estremi della matrice), la funzione
+    // bump() svolge ulteriori verifiche sulla natura della cella di destinazione e consente un'eventuale espansione del gioco per aggiungere delle 
+    // celle di tipo "Muro" all'interno del campo di gioco.
     pub fn muovi(&mut self) {
         let destinazione = match self.trova_destinazione() {
             Ok(coor) => coor,

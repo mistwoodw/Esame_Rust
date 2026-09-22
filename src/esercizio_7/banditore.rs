@@ -13,6 +13,7 @@ pub enum MessaggioBanditore {
     PubblicazioneEsito,
 }
 
+// la gestione degli stati del banditore è stato gestito tramite un design typestate pattern
 pub struct Banditore<S> {
     pub prodotto: Prodotto,
     pub elenco_partecipanti: Vec<(mpsc::Sender<MessaggioBanditore>, bool)>, //tx, partecipante_attivo
@@ -39,6 +40,8 @@ impl Banditore<Avvio> {
         }
     }
 
+    // il banditore attende un messaggio di partecipazione da tutti i partecipanti attraverso
+    // il primo loop, in seguito invia ad ogni partecipante un messaggio di avvio asta
     pub fn verifica_registrazioni(self) -> Banditore<Rilanci> {
         for _ in 0..self.elenco_partecipanti.len() {
             let _msg = self.rx.recv().unwrap();
@@ -62,12 +65,15 @@ impl Banditore<Avvio> {
 
     pub fn run(self) {
         let banditore_rilanci = self.verifica_registrazioni();
+        
+        // il banditore invia un messaggio contenente il primo prezzo per avviare la risposta dei partecipanti
         for p in &banditore_rilanci.elenco_partecipanti {
             p.0.send(MessaggioBanditore::NuovoPrezzo(
                 banditore_rilanci.prodotto.base_asta,
             ))
             .unwrap();
         }
+
         let banditore_conclusione = banditore_rilanci.conduzione();
         banditore_conclusione.pubblica_esiti();
     }
@@ -79,6 +85,8 @@ impl Banditore<Rilanci> {
         let mut check_loop = num_part_att > 0;
         while check_loop {
             match self.rx.recv() {
+                
+                // il banditore raccoglie i messaggi di rilancio e se invia un nuovo prezzo e l'offerta è valida
                 Ok(MessaggioPartecipante::Rilancio { id, importo }) => {
                     let prezzo_da_battere = match self.ultimo_rilancio {
                         Some((_, importo_ultimo_rilancio)) => importo_ultimo_rilancio,
@@ -90,6 +98,7 @@ impl Banditore<Rilanci> {
                             "Banditore: Nuovo rilancio da partecipante {} con importo {}",
                             id, importo
                         );
+                        // il ciclo si chiude se l'ultimo partecipante all'asta fa un'offerta valida
                         if num_part_att <= 1 {
                             check_loop = false;
                         } else {
@@ -98,6 +107,7 @@ impl Banditore<Rilanci> {
                     }
                 }
 
+                // il banditore aggiorna la lista di partecipanti e il numero di partecipanti attivi
                 Ok(MessaggioPartecipante::Abbandono(id)) => {
                     if self.elenco_partecipanti[id].1 {
                         self.elenco_partecipanti[id].1 = false;
@@ -138,6 +148,7 @@ impl Banditore<Rilanci> {
             for (i, (tx_partecipante, stato_partecipante)) in
                 self.elenco_partecipanti.iter().enumerate()
             {
+                // invia il nuovo prezzo a tutti i partecipanti attivi ad eccezione del leader dell'asta
                 if *stato_partecipante && i != id_leader {
                     let _ = tx_partecipante.send(MessaggioBanditore::NuovoPrezzo(importo));
                 }
@@ -155,6 +166,7 @@ impl Banditore<Rilanci> {
                 let _ = tx.send(MessaggioBanditore::ChiusuraAsta(is_winner));
             }
         } else {
+            // caso senza offerte
             for (tx, _) in &self.elenco_partecipanti {
                 let _ = tx.send(MessaggioBanditore::ChiusuraAsta(false));
             }

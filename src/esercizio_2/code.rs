@@ -11,6 +11,7 @@ impl Razionali {
         if d == 0 {
             panic!("0 al denominatore!");
         }
+        // rappresento per convenzione lo 0 come +0/1
         if n == 0 {
             Self {
                 num: 0,
@@ -28,7 +29,7 @@ impl Razionali {
     }
 
     pub fn new(n: i32, d: i32) -> Razionali {
-        let mut segno = !(n < 0);
+        let mut segno = n >= 0;
         let n_res = n.unsigned_abs();
         if d < 0 {
             segno = !segno;
@@ -38,7 +39,7 @@ impl Razionali {
     }
 
     pub fn int_to_razionale(n: i32) -> Razionali {
-        let segno = !(n < 0);
+        let segno = n >= 0;
         let n_res = n.unsigned_abs();
         Self::riduci(n_res, 1, segno)
     }
@@ -63,8 +64,10 @@ impl Razionali {
                 ris_confronto = -ris_confronto;
             }
         } else if self.segno {
+            // se i segni sono diversi e self è positivo, è maggiore
             ris_confronto = 1;
         } else {
+            // se i segni sono diversi e self e negativo, è minore
             ris_confronto = -1;
         }
         ris_confronto
@@ -79,6 +82,7 @@ impl Razionali {
         let addendo_num_aggiustato = addendo.num * (self.denum / mcd);
         let num_res: u32;
         let mut segno = self.segno;
+        // gestione somma o ordine delle sottrazioni per gli u32
         if self.segno == addendo.segno {
             num_res = self_num_aggiustato + addendo_num_aggiustato;
         } else if self_num_aggiustato > addendo_num_aggiustato {

@@ -41,6 +41,7 @@ impl Partecipante<Registrazione> {
         }
     }
 
+    // messaggio di conferma partecipazione asta
     pub fn ping_partecipante(self) -> Partecipante<Attivo> {
         self.tx
             .send(MessaggioPartecipante::Registrazione(self.id))
@@ -67,14 +68,17 @@ impl Partecipante<Registrazione> {
 impl Partecipante<Attivo> {
     pub fn rilancia_o_abbandona(self) -> Partecipante<Abbandono> {
         let mut base: i32 = 0;
+        // il loop prosegue fino all'abbandono o alla chiusura dell'asta
         while let Ok(msg) = self.rx.recv() {
             match msg {
+                // il partecipante registra il valore della base d'asta
                 MessaggioBanditore::AvvioAsta {
                     descrizione: _,
                     base_asta,
                 } => {
                     base = base_asta;
                 }
+                // il partecipante rilancia (con un incremento prestabilito) o abbandona
                 MessaggioBanditore::NuovoPrezzo(prezzo_minimo) => {
                     let incremento = (base * 10 / 100).max(1);
                     let prezzo_rilancio = prezzo_minimo + incremento;
@@ -109,6 +113,7 @@ impl Partecipante<Attivo> {
         }
     }
 
+    // logica di decisione di abbandono casuale
     pub fn scelta_rilancio_o_abbandono(&self, prezzo_rilancio: i32, base: i32) -> bool {
         if prezzo_rilancio > self.budget || self.budget <= base {
             false
@@ -127,6 +132,7 @@ impl Partecipante<Attivo> {
 
 impl Partecipante<Abbandono> {
     pub fn guarda_bacheca(self) -> Partecipante<Termine> {
+        // consuma tutti i messaggi del banditore fino al messaggio di pubblicazione dell'esito
         while let Ok(msg) = self.rx.recv() {
             if let MessaggioBanditore::PubblicazioneEsito = msg {
                 break;

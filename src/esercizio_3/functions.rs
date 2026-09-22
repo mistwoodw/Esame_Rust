@@ -1,5 +1,6 @@
 use crate::esercizio_3::types::*;
 
+// lo sviluppo di ogni turno è deciso da un lancio di moneta
 pub fn game_loop(config: &mut Configurazione) {
     let moneta  = Moneta::lancia_moneta();
     match moneta {
@@ -16,7 +17,7 @@ pub fn game_loop(config: &mut Configurazione) {
     println!("Forza: {}\n", config.personaggio.forza)
 }
 
-
+// ripete il turno per il numero di mosse stabilito
 pub fn gioca(config: &mut Configurazione) {
     config.personaggio.cambia_direzione();
     for _ in 0..config.mosse {
